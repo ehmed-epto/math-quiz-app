@@ -85,12 +85,13 @@ if uploaded_files and api_key:
                 2. Use the uploaded exercises ONLY as inspiration for the topic scope, mathematical depth, and exam style, then create fresh problems with new numbers, new points, and slightly varied conditions.
                 3. Ensure clean, realistic numbers so intermediate steps are manageable without a calculator, while keeping exact fractions and radicals in final answers.
                 
-                CRITICAL MATH & LATEX FORMATTING RULES:
-                4. For EVERY question, first compute the complete step-by-step mathematical solution in the 'explanation' field and double-check all arithmetic, signs, dot/cross products, and square roots.
-                5. Only AFTER finding the exact verified result in 'explanation', write the 4 'options' ("A) ...", "B) ...", "C) ...", "D) ...") and ensure that exact verified result is one of the options.
-                6. All text must be written in {language}.
-                7. Because output is JSON, ALWAYS double-escape backslashes in LaTeX commands (e.g., use \\\\frac{{a}}{{b}}, \\\\cdots, \\\\times, \\\\sqrt{{x}}, \\\\vec{{v}}) so they do not get corrupted into control characters.
-                8. 'correct_answer' must match the exact string of the right option from 'options'.
+                CRITICAL MATH, NOTATION & LATEX FORMATTING RULES:
+                4. Follow the EXACT notation and indexing conventions used in the uploaded PDFs! Specifically, if sequences in the lecture notes start at index 0 ($a_0$, with general term $a_n = a_0 + nd$ or $a_n = a_0 r^n$, and the sum of the first $n$ terms ending at $a_{{n-1}}$), you MUST strictly use 0-based indexing ($a_0$) in your questions and solutions—NEVER default to 1-based indexing ($a_1$) unless explicitly defined that way in the PDF.
+                5. For EVERY question, first compute the complete step-by-step mathematical solution in the 'explanation' field and double-check all arithmetic, signs, dot/cross products, and square roots.
+                6. Only AFTER finding the exact verified result in 'explanation', write the 4 'options' ("A) ...", "B) ...", "C) ...", "D) ...") and ensure that exact verified result is one of the options.
+                7. All text must be written in {language}.
+                8. Because output is JSON, ALWAYS double-escape backslashes in LaTeX commands (e.g., use \\\\frac{{a}}{{b}}, \\\\cdots, \\\\times, \\\\sqrt{{x}}, \\\\vec{{v}}) so they do not get corrupted into control characters.
+                9. 'correct_answer' must match the exact string of the right option from 'options'.
                 """
                 
                 contents_list.append(prompt)
