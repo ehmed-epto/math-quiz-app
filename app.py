@@ -94,7 +94,7 @@ if uploaded_files and api_key:
                 3. Ensure clean, realistic numbers so intermediate steps are manageable without a calculator, while keeping exact fractions and radicals in final answers.
                 
                 CRITICAL MATH, NOTATION & LATEX FORMATTING RULES:
-                4. Follow the EXACT notation and indexing conventions used in the uploaded PDFs! Specifically, if sequences in the lecture notes start at index 0 ($a_0$, with general term $a_n = a_0 + nd$ or $a_n = a_0 r^n$, and the sum of the first $n$ terms ending at $a_{{n-1}}$), you MUST strictly use 0-based indexing ($a_0$) in your questions and solutions—NEVER default to 1-based indexing ($a_1$) unless explicitly defined that way in the PDF.
+                4. Follow the EXACT notation and indexing conventions used in the uploaded PDFs! Specifically, if sequences in the lecture notes start at index 0 ($a_0$, with general term $a_n = a_0 + nd$ or $a_n = a_0 r^n$, and the sum of the first $n$ terms ending at $a_{{n-1}}$), you MUST strictly use 0-based indexing ($a_0$) in your questions and solutions—NEVER default to 1-based indexing ($a_1$). When using 0-based indexing ($a_0$), refer to $a_k$ as 'the term $a_k$' (or 'the $(k+1)$-th term')—never call $a_{{40}}$ the '40th term'.
                 5. For EVERY question, first compute the complete step-by-step mathematical solution in the 'explanation' field and double-check all arithmetic, signs, dot/cross products, and square roots.
                 6. Only AFTER finding the exact verified result in 'explanation', write the 4 'options' ("A) ...", "B) ...", "C) ...", "D) ...") and ensure that exact verified result is one of the options.
                 7. All text must be written in {language}.
