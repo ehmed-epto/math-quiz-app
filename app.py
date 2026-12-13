@@ -21,7 +21,11 @@ class Quiz(BaseModel):
 # Sidebar settings
 with st.sidebar:
     st.header("⚙️ Settings")
-    api_key = st.text_input("Enter Gemini API Key:", type="password")
+    try:
+        secret_key = st.secrets["GEMINI_API_KEY"]
+    except Exception:
+        secret_key = ""
+    api_key = secret_key or st.text_input("Enter Gemini API Key:", type="password")
     language = st.selectbox("Quiz Language:", ["English", "Azerbaijani"])
     st.info("You can get a free API key at aistudio.google.com.")
 
@@ -40,7 +44,7 @@ uploaded_files = st.file_uploader(
 
 if uploaded_files and api_key:
     if st.button("🚀 Generate 10-Question Quiz"):
-        with st.spinner("Solving and verifying math problems..."):
+        with st.spinner("Analyzing concepts & generating brand-new exam problems..."):
             try:
                 client = genai.Client(api_key=api_key)
                 
@@ -52,22 +56,24 @@ if uploaded_files and api_key:
                     )
                 
                 prompt = f"""
-                You are a strict university-level mathematics professor. Based on the rules, theorems, and exercises 
-                in ALL the uploaded PDF files, create a 10-question multiple-choice quiz (4 options: A, B, C, D).
+                You are a university-level mathematics professor writing a brand-new final exam. 
+                Analyze the theorems, formulas, and problem types in the uploaded PDF files, then INVENT 10 completely original multiple-choice questions (4 options: A, B, C, D).
+                
+                STRICT ORIGINALITY & ANTI-COPYING RULES:
+                1. NEVER copy-paste or reuse exact problems, equations, vectors, or coordinates from the uploaded PDFs.
+                2. Use the uploaded exercises ONLY as inspiration for the topic scope, mathematical depth, and exam style, then create fresh problems with new numbers, new points, and slightly varied conditions (e.g., combining two concepts from the lecture notes into one problem).
+                3. Ensure clean, realistic numbers so intermediate steps are manageable without a calculator, while keeping exact fractions and radicals (e.g., $\\sqrt{{\\frac{{374}}{{35}}}}$) in final answers.
                 
                 CRITICAL MATH ACCURACY RULES:
-                1. For EVERY question, you MUST first compute the complete step-by-step mathematical solution in the 'explanation' field and double-check all arithmetic, signs, dot/cross products, and square roots.
-                2. Only AFTER finding the exact verified result in 'explanation', write the 4 'options' ("A) ...", "B) ...", "C) ...", "D) ...") and ensure that exact verified result is one of the options.
-                3. Do NOT guess or approximate numbers; keep exact fractions and radicals (e.g., $\\sqrt{{\\frac{{374}}{{35}}}}$).
-                4. Combine concepts from the lecture notes and match the problem style of the exercise sheets.
-                5. All text must be written in {language}.
-                6. Write all mathematical formulas in clean LaTeX format (e.g., $x^2 + y^2 = r^2$).
-                7. 'correct_answer' must match the exact string of the right option from 'options'.
+                4. For EVERY question, first compute the complete step-by-step mathematical solution in the 'explanation' field and double-check all arithmetic, signs, dot/cross products, and square roots.
+                5. Only AFTER finding the exact verified result in 'explanation', write the 4 'options' ("A) ...", "B) ...", "C) ...", "D) ...") and ensure that exact verified result is one of the options (with 3 plausible distractors based on common student mistakes).
+                6. All text must be written in {language}.
+                7. Write all mathematical formulas in clean LaTeX format (e.g., $x^2 + y^2 = r^2$).
+                8. 'correct_answer' must match the exact string of the right option from 'options'.
                 """
                 
                 contents_list.append(prompt)
 
-                # Əvvəlcə güclü modeli yoxlayır, əgər açarda aktiv deyilsə ehtiyat modelə keçir
                 try:
                     response = client.models.generate_content(
                         model="gemini-3-flash-preview",
@@ -75,7 +81,7 @@ if uploaded_files and api_key:
                         config=types.GenerateContentConfig(
                             response_mime_type="application/json",
                             response_schema=Quiz,
-                            temperature=0.2
+                            temperature=0.6
                         )
                     )
                 except Exception:
@@ -85,7 +91,7 @@ if uploaded_files and api_key:
                         config=types.GenerateContentConfig(
                             response_mime_type="application/json",
                             response_schema=Quiz,
-                            temperature=0.2
+                            temperature=0.6
                         )
                     )
                 
