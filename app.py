@@ -3,12 +3,33 @@ from google import genai
 from google.genai import types
 from pydantic import BaseModel
 import json
+import re
 
 # Page configuration
 st.set_page_config(page_title="Math Quiz Generator", page_icon="📐", layout="centered")
 st.title("📐 Math PDF Quiz Generator")
 
-# Pydantic schema: explanation comes BEFORE options so the model solves the math first!
+# Function to repair broken LaTeX escape characters from JSON
+def fix_latex(text: str) -> str:
+    if not text:
+        return text
+    # Fix \f (form feed) -> \frac
+    text = text.replace("\x0crac", "\\frac")
+    text = re.sub(r'(?<!\\)\brac\{', r'\\frac{', text)
+    # Fix \t (tab) -> \times, \tan, \theta, \text
+    text = text.replace("\x09imes", "\\times")
+    text = text.replace("\x09an", "\\tan")
+    text = text.replace("\x09heta", "\\theta")
+    text = text.replace("\x09ext", "\\text")
+    # Fix \b (backspace) -> \beta, \binom
+    text = text.replace("\x08eta", "\\beta")
+    text = text.replace("\x08inom", "\\binom")
+    # Fix broken \cdots
+    text = text.replace("itsdots", "\\cdots")
+    text = re.sub(r'(?<!\\)\bcdots\b', r'\\cdots', text)
+    return text
+
+# Pydantic schema: explanation comes BEFORE options so the model solves the math first
 class Question(BaseModel):
     question: str
     explanation: str
@@ -61,14 +82,14 @@ if uploaded_files and api_key:
                 
                 STRICT ORIGINALITY & ANTI-COPYING RULES:
                 1. NEVER copy-paste or reuse exact problems, equations, vectors, or coordinates from the uploaded PDFs.
-                2. Use the uploaded exercises ONLY as inspiration for the topic scope, mathematical depth, and exam style, then create fresh problems with new numbers, new points, and slightly varied conditions (e.g., combining two concepts from the lecture notes into one problem).
-                3. Ensure clean, realistic numbers so intermediate steps are manageable without a calculator, while keeping exact fractions and radicals (e.g., $\\sqrt{{\\frac{{374}}{{35}}}}$) in final answers.
+                2. Use the uploaded exercises ONLY as inspiration for the topic scope, mathematical depth, and exam style, then create fresh problems with new numbers, new points, and slightly varied conditions.
+                3. Ensure clean, realistic numbers so intermediate steps are manageable without a calculator, while keeping exact fractions and radicals in final answers.
                 
-                CRITICAL MATH ACCURACY RULES:
+                CRITICAL MATH & LATEX FORMATTING RULES:
                 4. For EVERY question, first compute the complete step-by-step mathematical solution in the 'explanation' field and double-check all arithmetic, signs, dot/cross products, and square roots.
-                5. Only AFTER finding the exact verified result in 'explanation', write the 4 'options' ("A) ...", "B) ...", "C) ...", "D) ...") and ensure that exact verified result is one of the options (with 3 plausible distractors based on common student mistakes).
+                5. Only AFTER finding the exact verified result in 'explanation', write the 4 'options' ("A) ...", "B) ...", "C) ...", "D) ...") and ensure that exact verified result is one of the options.
                 6. All text must be written in {language}.
-                7. Write all mathematical formulas in clean LaTeX format (e.g., $x^2 + y^2 = r^2$).
+                7. Because output is JSON, ALWAYS double-escape backslashes in LaTeX commands (e.g., use \\\\frac{{a}}{{b}}, \\\\cdots, \\\\times, \\\\sqrt{{x}}, \\\\vec{{v}}) so they do not get corrupted into control characters.
                 8. 'correct_answer' must match the exact string of the right option from 'options'.
                 """
                 
@@ -95,7 +116,19 @@ if uploaded_files and api_key:
                         )
                     )
                 
-                st.session_state.quiz_data = json.loads(response.text)["questions"]
+                raw_questions = json.loads(response.text)["questions"]
+                
+                # Clean LaTeX formatting across all fields
+                cleaned_questions = []
+                for q in raw_questions:
+                    cleaned_questions.append({
+                        "question": fix_latex(q["question"]),
+                        "explanation": fix_latex(q["explanation"]),
+                        "options": [fix_latex(opt) for opt in q["options"]],
+                        "correct_answer": fix_latex(q["correct_answer"])
+                    })
+                
+                st.session_state.quiz_data = cleaned_questions
                 st.session_state.submitted = False
                 st.rerun()
                 
