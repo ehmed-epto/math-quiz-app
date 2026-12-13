@@ -9,7 +9,7 @@ import re
 st.set_page_config(page_title="Math Quiz Generator", page_icon="📐", layout="centered")
 st.title("📐 Math PDF Quiz Generator")
 
-# Function to repair broken LaTeX escape characters from JSON
+# Function to repair broken LaTeX escape characters and wrap bare LaTeX in options
 def fix_latex(text: str) -> str:
     if not text:
         return text
@@ -27,6 +27,14 @@ def fix_latex(text: str) -> str:
     # Fix broken \cdots
     text = text.replace("itsdots", "\\cdots")
     text = re.sub(r'(?<!\\)\bcdots\b', r'\\cdots', text)
+
+    # Wrap bare LaTeX in options (e.g., "A) \frac{1}{3}" -> "A) $\frac{1}{3}$")
+    match = re.match(r'^([A-D]\)\s*)(.+)$', text.strip())
+    if match and '$' not in text:
+        prefix, body = match.groups()
+        if any(sym in body for sym in ['\\', '^', '_']):
+            text = f"{prefix}${body}$"
+
     return text
 
 # Pydantic schema: explanation comes BEFORE options so the model solves the math first
@@ -90,7 +98,7 @@ if uploaded_files and api_key:
                 5. For EVERY question, first compute the complete step-by-step mathematical solution in the 'explanation' field and double-check all arithmetic, signs, dot/cross products, and square roots.
                 6. Only AFTER finding the exact verified result in 'explanation', write the 4 'options' ("A) ...", "B) ...", "C) ...", "D) ...") and ensure that exact verified result is one of the options.
                 7. All text must be written in {language}.
-                8. Because output is JSON, ALWAYS double-escape backslashes in LaTeX commands (e.g., use \\\\frac{{a}}{{b}}, \\\\cdots, \\\\times, \\\\sqrt{{x}}, \\\\vec{{v}}) so they do not get corrupted into control characters.
+                8. ALWAYS wrap ALL mathematical expressions—including inside 'options' (e.g., "A) $\\\\frac{{1}}{{3}}$", "D) $\\\\infty$", "C) $e^6$")—in single dollar signs $...$, and double-escape backslashes in LaTeX commands (e.g., \\\\frac{{a}}{{b}}, \\\\cdots, \\\\times, \\\\sqrt{{x}}, \\\\vec{{v}}) so they do not get corrupted into control characters.
                 9. 'correct_answer' must match the exact string of the right option from 'options'.
                 """
                 
